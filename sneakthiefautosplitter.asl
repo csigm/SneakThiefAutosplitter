@@ -1,4 +1,4 @@
-state("SneakThief01")
+state("SneakThief01", "Legacy")
 {
     uint mnchek: 0x101EE68, 0x0, 0x230, 0x14, 0xAC8;
     uint lngchek: 0x1023B40, 0x8, 0x58;
@@ -10,9 +10,30 @@ state("SneakThief01")
     float timrcount: 0x0FD3828, 0x78, 0xF8, 0x490;
 }
 
+state("SneakThief01", "v1.0")
+{
+    uint mnchek: "UnityPlayer.dll", 0x1A58E88, 0x820, 0x588, 0xF0, 0xE8, 0x18, 0x858, 0x114;
+    uint lngchek: "GameAssembly.dll", 0x2082508, 0x210, 0x618, 0x8C;
+    uint lvlndnzr: "GameAssembly.dll", 0x2079B38, 0xC48, 0x108, 0x20, 0x2D0, 0x98, 0x668, 0x61C;
+}
+
+init
+{
+    int fileSize = modules.First().ModuleMemorySize;
+    if (fileSize == 0x11B8000)
+    {
+        version = "Legacy";
+    }
+    if (fileSize == 0xA5000)
+    {
+        version = "v1.0";
+    }
+
+}
+
 start
 {
-    if (current.lngchek == 0 && old.lngchek == 1 && current.mnchek != 0)
+    if (current.lngchek == 0 && old.lngchek > 0 && current.mnchek != 0)
     {
         return true;
     }
@@ -32,15 +53,24 @@ split
     {
         return true;
     }
+    if (current.lvlndnzr > 0 && old.lvlndnzr == 0)
+    {
+        return true;
+    }
+}
+
+onSplit
+{
+    return false;
 }
 
 isLoading
 {
-    if (current.lngchek == 1 && old.lngchek == 0)
+    if (current.lngchek > 0 && old.lngchek == 0)
     {
         return true;
     }
-    if (current.lngchek == 0 && old.lngchek == 1)
+    if (current.lngchek == 0 && old.lngchek > 0)
     {
         return false;
     }
@@ -52,7 +82,7 @@ isLoading
 
 reset
 {
-    if (timer.CurrentSplitIndex == 0 && current.lngchek == 0 && old.lngchek != 0)
+    if (timer.CurrentSplitIndex == 0 && current.lngchek == 0 && old.lngchek > 0 && current.mnchek == 0)
     {
         return true;
     }
